@@ -88,3 +88,9 @@ class Database:
                 sticker,
             )
             return row, await connection.fetchval("SELECT count(*) FROM shoutouts")
+
+    async def delete(self, shoutout_id: int) -> tuple[bool, int]:
+        """Delete a shoutout. Returns whether it existed, and the new total."""
+        async with self.pool.acquire(timeout=3) as connection, connection.transaction():
+            result = await connection.execute("DELETE FROM shoutouts WHERE id = $1", shoutout_id)
+            return result == "DELETE 1", await connection.fetchval("SELECT count(*) FROM shoutouts")

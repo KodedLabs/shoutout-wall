@@ -4,8 +4,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException
 
-from . import live, logs, shoutouts
+from . import admin, live, logs, shoutouts
 from .config import Settings
 from .db import DATABASE_ERRORS, Database
 from .middleware import BodyLimit, RequestLog
@@ -29,6 +30,7 @@ async def lifespan(app: FastAPI):
     app.state.db = db
     # Generous on purpose: friends on one mobile network can share an address.
     app.state.post_limiter = RateLimiter(burst=12, refill_seconds=5)
+    app.state.admin_failures = RateLimiter(burst=10, refill_seconds=6)
     app.state.write_lock = asyncio.Lock()
     app.state.hub = live.Hub()
     restore_signals = live.close_on_shutdown(app.state.hub)
@@ -56,6 +58,13 @@ for error_type in DATABASE_ERRORS:
     app.add_exception_handler(error_type, database_unavailable)
 
 
+@app.exception_handler(HTTPException)
+async def http_error(request: Request, error: HTTPException) -> JSONResponse:
+    """Give errors one shape: {"error": "code"}."""
+    code = {404: "not_found", 405: "method_not_allowed"}.get(error.status_code, error.detail)
+    return JSONResponse({"error": code}, status_code=error.status_code, headers=error.headers)
+
+
 @app.exception_handler(RequestValidationError)
 async def invalid_request(request: Request, error: RequestValidationError) -> JSONResponse:
     """Name the fields that are wrong without echoing what was sent."""
@@ -70,6 +79,7 @@ async def invalid_request(request: Request, error: RequestValidationError) -> JS
 
 app.include_router(shoutouts.router)
 app.include_router(live.router)
+app.include_router(admin.router)
 
 
 @app.get("/healthz")

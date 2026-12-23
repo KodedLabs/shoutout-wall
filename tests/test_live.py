@@ -66,6 +66,20 @@ def test_new_shoutouts_reach_every_open_stream(server):
             assert next(stream) == ("created", {"shoutout": created, "total": 1})
 
 
+def test_deletes_reach_open_streams(server):
+    _, http = server
+    created = http.post("/api/shoutouts", json=GOOD).json()
+    with http.stream("GET", "/api/stream") as response:
+        stream = events(response)
+        assert next(stream)[0] == "ready"
+        deleted = http.delete(
+            f"/api/admin/shoutouts/{created['id']}",
+            headers={"Authorization": f"Bearer {os.environ['ADMIN_TOKEN']}"},
+        )
+        assert deleted.status_code == 204
+        assert next(stream) == ("deleted", {"id": created["id"], "total": 0})
+
+
 def test_stops_quickly_with_a_stream_open(server):
     process, http = server
     with http.stream("GET", "/api/stream") as response:
