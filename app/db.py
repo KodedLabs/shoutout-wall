@@ -64,3 +64,25 @@ class Database:
     async def ping(self) -> None:
         async with asyncio.timeout(2):
             await self.pool.fetchval("SELECT 1")
+
+    async def page(self, limit: int, before: int) -> tuple[list[asyncpg.Record], int]:
+        async with self.pool.acquire(timeout=3) as connection:
+            # One snapshot, so the total always matches the rows.
+            async with connection.transaction(isolation="repeatable_read", readonly=True):
+                rows = await connection.fetch(
+                    "SELECT * FROM shoutouts WHERE id < $1 ORDER BY id DESC LIMIT $2",
+                    before,
+                    limit,
+                )
+                total = await connection.fetchval("SELECT count(*) FROM shoutouts")
+        return rows, total
+
+    async def add(self, name: str, message: str, paper: str, sticker: str) -> asyncpg.Record:
+        async with self.pool.acquire(timeout=3) as connection:
+            return await connection.fetchrow(
+                "INSERT INTO shoutouts (name, message, paper, sticker) VALUES ($1, $2, $3, $4) RETURNING *",
+                name,
+                message,
+                paper,
+                sticker,
+            )

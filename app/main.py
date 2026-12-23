@@ -1,12 +1,14 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from . import logs
+from . import logs, shoutouts
 from .config import Settings
 from .db import DATABASE_ERRORS, Database
 from .middleware import BodyLimit, RequestLog
+from .ratelimit import RateLimiter
 
 logs.configure()
 
@@ -24,6 +26,8 @@ async def lifespan(app: FastAPI):
         raise RuntimeError(f"could not connect to the database ({type(error).__name__})") from None
     app.state.settings = settings
     app.state.db = db
+    # Generous on purpose: friends on one mobile network can share an address.
+    app.state.post_limiter = RateLimiter(burst=12, refill_seconds=5)
     logs.log.info("ready")
     yield
     await db.close()
@@ -42,6 +46,21 @@ async def database_unavailable(request: Request, error: Exception) -> JSONRespon
 
 for error_type in DATABASE_ERRORS:
     app.add_exception_handler(error_type, database_unavailable)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request: Request, error: RequestValidationError) -> JSONResponse:
+    """Name the fields that are wrong without echoing what was sent."""
+    fields = {}
+    for problem in error.errors():
+        reason = str(problem.get("ctx", {}).get("error", ""))
+        if problem["type"] == "missing":
+            reason = "required"
+        fields[str(problem["loc"][-1])] = reason or "invalid"
+    return JSONResponse({"error": "invalid", "fields": fields}, status_code=422)
+
+
+app.include_router(shoutouts.router)
 
 
 @app.get("/healthz")
