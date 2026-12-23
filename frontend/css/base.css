@@ -14,7 +14,7 @@
   --wall-deep: #093a2b;
   --chalk: #f6fff9;
   --ink: #10261d;
-  --alarm: #8f1020;
+  --alarm: #7a0818;
   --tangerine: #ff9440;
   --pink: #ffa6cb;
   --sky: #92d4ff;
@@ -109,6 +109,8 @@ a {
   background: var(--paper);
   color: var(--ink);
   padding: 1.1rem 1.1rem calc(1rem + var(--scallop));
+  /* Trims the hairline browsers draw at the mask's edge on tilted cards. */
+  clip-path: inset(0 0 1.5px);
   -webkit-mask:
     linear-gradient(#000 0 0) top / 100% calc(100% - var(--scallop) + 1.5px) no-repeat,
     radial-gradient(circle at 50% 0, #000 calc(var(--scallop) - 0.5px), #0000 var(--scallop)) bottom /
