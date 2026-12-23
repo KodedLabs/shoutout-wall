@@ -1,0 +1,135 @@
+html,
+body {
+  height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem 3rem;
+  padding: clamp(1.1rem, 2vw, 2.4rem) clamp(1.1rem, 2.6vw, 3.2rem) 0;
+}
+
+h1 {
+  font-size: clamp(1.8rem, 2.9vw, 4.5rem);
+}
+
+.facts {
+  display: flex;
+  gap: 1.2em;
+  margin-top: 0.5em;
+  font-size: clamp(1rem, 1.45vw, 2.2rem);
+  font-weight: 600;
+}
+
+.address {
+  min-width: 0;
+  font-size: clamp(1rem, 1.45vw, 2.2rem);
+  font-weight: 600;
+}
+
+.address a {
+  display: block;
+  margin-top: 0.1em;
+  color: var(--lemon);
+  font-size: clamp(1.5rem, 2.9vw, 4.5rem);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+/* Sizes and positions inside the stage are worked out in wall.js. */
+#stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.string {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  overflow: visible;
+}
+
+.string path {
+  fill: none;
+  stroke: var(--chalk);
+  stroke-width: 3;
+}
+
+.hung {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 50% 0;
+}
+
+/* The peg that holds the card on its string. */
+.hung::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -14px;
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 34px;
+  border-radius: 3px;
+  background: var(--chalk);
+  box-shadow: inset 0 -13px 0 #c9d8cf;
+}
+
+.hung .paper {
+  --scallop: 13px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 1fr auto;
+  align-items: end;
+  gap: 0.45em 0.4em;
+  padding: 0.95em 0.7em calc(0.5em + var(--scallop));
+}
+
+.hung .shoutout-message {
+  grid-area: 1 / 1 / 2 / 3;
+  align-self: start;
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: wrap;
+}
+
+.hung .shoutout-name {
+  grid-area: 2 / 1;
+  padding-bottom: 0.15em;
+  font-size: 0.82em;
+  line-height: 1.05;
+}
+
+.hung .shoutout-sticker {
+  grid-area: 2 / 2;
+  font-size: 1.6em;
+  line-height: 1;
+}
+
+/* Normal words are never cut in half while a size that fits exists. */
+.hung.fitting .shoutout-message,
+.hung.fitting .shoutout-name {
+  overflow-wrap: normal;
+}
+
+@media (max-width: 899px) {
+  html,
+  body {
+    height: auto;
+  }
+
+  #stage {
+    flex: none;
+  }
+}

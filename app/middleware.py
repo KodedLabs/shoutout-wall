@@ -54,7 +54,9 @@ class RequestLog:
 
         def fields() -> dict:
             # The route template, never the raw path: a path can hold anything.
-            route = getattr(scope.get("route"), "path", None) or "unmatched"
+            route = getattr(scope.get("route"), "path", None)
+            if route is None:
+                route = "/static/*" if scope["path"].startswith("/static/") else "unmatched"
             return {
                 "requestId": request_id,
                 "method": scope["method"],

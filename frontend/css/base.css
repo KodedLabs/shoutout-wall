@@ -110,11 +110,11 @@ a {
   color: var(--ink);
   padding: 1.1rem 1.1rem calc(1rem + var(--scallop));
   -webkit-mask:
-    linear-gradient(#000 0 0) top / 100% calc(100% - var(--scallop) + 0.5px) no-repeat,
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--scallop) + 1.5px) no-repeat,
     radial-gradient(circle at 50% 0, #000 calc(var(--scallop) - 0.5px), #0000 var(--scallop)) bottom /
       calc(var(--scallop) * 2) var(--scallop) round no-repeat;
   mask:
-    linear-gradient(#000 0 0) top / 100% calc(100% - var(--scallop) + 0.5px) no-repeat,
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--scallop) + 1.5px) no-repeat,
     radial-gradient(circle at 50% 0, #000 calc(var(--scallop) - 0.5px), #0000 var(--scallop)) bottom /
       calc(var(--scallop) * 2) var(--scallop) round no-repeat;
 }

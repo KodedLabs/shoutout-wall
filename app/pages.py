@@ -27,3 +27,8 @@ assets = Assets(directory=FRONTEND)
 @router.get("/")
 async def post_page() -> FileResponse:
     return FileResponse(FRONTEND / "index.html", headers=REVALIDATE)
+
+
+@router.get("/wall")
+async def wall_page() -> FileResponse:
+    return FileResponse(FRONTEND / "wall.html", headers=REVALIDATE)

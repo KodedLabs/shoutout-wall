@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shoutout Wall: big screen</title>
+    <meta name="theme-color" content="#0e4d3a">
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="/static/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/static/css/base.css">
+    <link rel="stylesheet" href="/static/css/wall.css">
+    <script type="module" src="/static/js/wall.js"></script>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1 class="wide">Shoutout Wall</h1>
+        <p class="facts">
+          <span id="status" class="status" role="status"></span>
+          <span id="count"></span>
+        </p>
+      </div>
+      <p class="address">
+        <span>Post yours at</span>
+        <a id="address" class="wide" href="/"></a>
+      </p>
+    </header>
+    <main id="stage" aria-label="Newest shoutouts">
+      <div id="strings" aria-hidden="true"></div>
+      <ol id="cards"></ol>
+    </main>
+    <p id="announce" class="visually-hidden" aria-live="polite"></p>
+    <noscript>This page needs JavaScript to show shoutouts.</noscript>
+  </body>
+</html>

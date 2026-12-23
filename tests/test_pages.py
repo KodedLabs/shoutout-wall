@@ -6,7 +6,7 @@ import pytest
 FRONTEND = Path(__file__).parent.parent / "frontend"
 
 
-@pytest.mark.parametrize("path", ["/"])
+@pytest.mark.parametrize("path", ["/", "/wall"])
 def test_page_and_everything_it_links_to(client, path):
     page = client.get(path)
     assert page.status_code == 200
