@@ -1,0 +1,58 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+from . import logs
+from .config import Settings
+from .db import DATABASE_ERRORS, Database
+from .middleware import BodyLimit, RequestLog
+
+logs.configure()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    settings = Settings.from_env()
+    if not settings.database_url:
+        raise RuntimeError("DATABASE_URL is not set")
+    db = Database(settings.database_url)
+    try:
+        await db.connect()
+    except (*DATABASE_ERRORS, ValueError) as error:
+        # "from None" keeps connection details out of the logged traceback.
+        raise RuntimeError(f"could not connect to the database ({type(error).__name__})") from None
+    app.state.settings = settings
+    app.state.db = db
+    logs.log.info("ready")
+    yield
+    await db.close()
+
+
+# The interactive docs load scripts from a CDN, so they are off.
+app = FastAPI(title="Shoutout Wall", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app.add_middleware(BodyLimit)
+app.add_middleware(RequestLog)  # added last, so it is the outermost
+
+
+async def database_unavailable(request: Request, error: Exception) -> JSONResponse:
+    logs.log.error("database unavailable", extra={"errorType": type(error).__name__})
+    return JSONResponse({"error": "unavailable"}, status_code=503)
+
+
+for error_type in DATABASE_ERRORS:
+    app.add_exception_handler(error_type, database_unavailable)
+
+
+@app.get("/healthz")
+async def healthz() -> dict:
+    return {"status": "ok"}
+
+
+@app.get("/readyz")
+async def readyz(request: Request) -> JSONResponse:
+    try:
+        await request.app.state.db.ping()
+    except DATABASE_ERRORS:
+        return JSONResponse({"status": "unavailable", "failing": "database"}, status_code=503)
+    return JSONResponse({"status": "ready"})
