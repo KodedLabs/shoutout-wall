@@ -1,0 +1,151 @@
+/* Paper bunting on a bottle-green wall. Anybody is stretched wide and heavy for
+   names and headings, and left at normal width for what people say. */
+
+@font-face {
+  font-family: "Anybody";
+  src: url("../fonts/anybody.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  font-display: swap;
+}
+
+:root {
+  --wall: #0e4d3a;
+  --wall-deep: #093a2b;
+  --chalk: #f6fff9;
+  --ink: #10261d;
+  --alarm: #8f1020;
+  --tangerine: #ff9440;
+  --pink: #ffa6cb;
+  --sky: #92d4ff;
+  --lemon: #ffd83d;
+  --mint: #93e8b4;
+  --paper: var(--lemon);
+  --scallop: 11px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--wall);
+  color: var(--chalk);
+  font-family: "Anybody", "Trebuchet MS", sans-serif;
+  font-weight: 500;
+  line-height: 1.4;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body,
+h1,
+h2,
+p,
+ul,
+ol,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.wide {
+  font-stretch: 150%;
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[data-paper="tangerine"] { --paper: var(--tangerine); }
+[data-paper="pink"] { --paper: var(--pink); }
+[data-paper="sky"] { --paper: var(--sky); }
+[data-paper="lemon"] { --paper: var(--lemon); }
+[data-paper="mint"] { --paper: var(--mint); }
+
+/* A sheet of paper with a scalloped lower edge. */
+.paper {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 1.1rem 1.1rem calc(1rem + var(--scallop));
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--scallop) + 0.5px) no-repeat,
+    radial-gradient(circle at 50% 0, #000 calc(var(--scallop) - 0.5px), #0000 var(--scallop)) bottom /
+      calc(var(--scallop) * 2) var(--scallop) round no-repeat;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--scallop) + 0.5px) no-repeat,
+    radial-gradient(circle at 50% 0, #000 calc(var(--scallop) - 0.5px), #0000 var(--scallop)) bottom /
+      calc(var(--scallop) * 2) var(--scallop) round no-repeat;
+}
+
+.shoutout-message {
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.shoutout-name {
+  font-stretch: 140%;
+  font-weight: 900;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.status::before {
+  content: "";
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  border: 0.15em solid var(--lemon);
+}
+
+.status[data-state="live"]::before {
+  background: var(--mint);
+  border-color: var(--mint);
+}

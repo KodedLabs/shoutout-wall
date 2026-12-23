@@ -1,0 +1,302 @@
+body {
+  overflow-x: clip;
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3rem;
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 1.75rem max(1.1rem, env(safe-area-inset-right)) 3rem max(1.1rem, env(safe-area-inset-left));
+}
+
+h1 {
+  font-size: clamp(1.9rem, 11vw, 4rem);
+}
+
+.intro {
+  margin-top: 0.8rem;
+  max-width: 34ch;
+  font-size: 1.1rem;
+  text-wrap: balance;
+}
+
+/* The colour picker is the bunting: pick a flag and the sheet takes its colour. */
+.bunting {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 1.5rem 0 1.1rem;
+  min-width: 0;
+}
+
+.string {
+  position: absolute;
+  inset: 0 -1.1rem auto;
+  width: calc(100% + 2.2rem);
+  height: 1.4rem;
+  overflow: visible;
+}
+
+.string path {
+  fill: none;
+  stroke: var(--chalk);
+  stroke-width: 2.5;
+}
+
+.bunting label {
+  --drop: 0.65rem;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding-top: var(--drop);
+  cursor: pointer;
+}
+
+.bunting label:nth-of-type(2),
+.bunting label:nth-of-type(4) { --drop: 1.05rem; }
+.bunting label:nth-of-type(3) { --drop: 1.2rem; }
+
+.bunting input {
+  appearance: none;
+  width: min(3.4rem, 82%);
+  height: 3.4rem;
+  margin: 0;
+  background: var(--paper);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+  transform-origin: top;
+  cursor: pointer;
+  transition: height 0.2s ease-out;
+}
+
+.bunting input:checked {
+  height: 4.6rem;
+}
+
+
+.bunting label:has(:focus-visible) {
+  outline: 3px solid var(--chalk);
+  outline-offset: 2px;
+}
+
+.sheet {
+  display: grid;
+  gap: 1.1rem;
+  transition: background-color 0.2s;
+}
+
+.field-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-weight: 700;
+}
+
+.left {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.left[data-over] {
+  color: var(--alarm);
+  font-weight: 800;
+}
+
+.field input,
+.field textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.65rem 0.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.55);
+  font-size: 1.2rem;
+}
+
+.field textarea {
+  min-height: 7.5rem;
+  resize: none;
+  line-height: 1.35;
+}
+
+.field ::placeholder {
+  color: var(--ink);
+  opacity: 0.7;
+}
+
+.field [aria-invalid="true"] {
+  border-color: var(--alarm);
+  box-shadow: 0 0 0 1px var(--alarm);
+}
+
+.field-error {
+  margin-top: 0.35rem;
+  color: var(--alarm);
+  font-weight: 700;
+}
+
+.stickers legend {
+  padding: 0;
+  font-weight: 700;
+}
+
+#stickers {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+
+.sticker {
+  display: grid;
+  place-items: center;
+  min-height: 3rem;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sticker:has(:checked) {
+  border-color: var(--ink);
+  background: rgb(255 255 255 / 0.55);
+}
+
+.sticker:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.problem {
+  padding: 0.7rem 0.8rem;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--chalk);
+}
+
+.send {
+  min-height: 3.5rem;
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--chalk);
+  font-size: 1.15rem;
+  font-stretch: 125%;
+  font-weight: 800;
+}
+
+.send:focus-visible {
+  outline-color: var(--ink);
+}
+
+.send[aria-disabled="true"] {
+  opacity: 0.75;
+  cursor: default;
+}
+
+.again {
+  min-height: 3rem;
+  padding: 0.5rem 1.2rem;
+  border: 2px solid var(--chalk);
+  border-radius: 4px;
+  background: none;
+  font-weight: 700;
+}
+
+.done {
+  margin-top: 1.75rem;
+}
+
+.done h2 {
+  font-size: clamp(1.7rem, 8vw, 2.6rem);
+  outline: 0;
+}
+
+.done .card {
+  margin: 1.3rem 0;
+  font-size: 1.15rem;
+  transform-origin: top;
+}
+
+.recent-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.recent h2 {
+  font-size: 1.6rem;
+  font-stretch: 130%;
+  font-weight: 900;
+}
+
+.count,
+.empty {
+  margin-top: 0.2rem;
+}
+
+.list {
+  display: grid;
+  gap: 0.9rem;
+  margin: 1.1rem 0;
+}
+
+.card .shoutout-message {
+  font-size: 1.15em;
+  line-height: 1.35;
+}
+
+.card .shoutout-name {
+  margin-top: 0.5rem;
+}
+
+.card .shoutout-sticker {
+  float: right;
+  margin: -0.1rem 0 0.2rem 0.6rem;
+  font-size: 1.9rem;
+  line-height: 1;
+}
+
+.screen-link {
+  margin-top: 1.5rem;
+}
+
+@media (min-width: 56rem) {
+  main {
+    grid-template-columns: minmax(0, 29rem) minmax(0, 1fr);
+    gap: 4.5rem;
+    padding-top: 3rem;
+  }
+
+  h1 {
+    font-size: 3.6rem;
+  }
+
+  .recent {
+    padding-top: 0.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .done .card {
+    animation: hang 0.9s ease-out;
+  }
+
+  @keyframes hang {
+    0% { transform: translateY(-2rem) rotate(-7deg); opacity: 0; }
+    30% { transform: rotate(5deg); opacity: 1; }
+    55% { transform: rotate(-3deg); }
+    78% { transform: rotate(1.5deg); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

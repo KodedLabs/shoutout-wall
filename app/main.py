@@ -6,7 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from . import admin, live, logs, shoutouts
+from . import admin, live, logs, pages, shoutouts
 from .config import Settings
 from .db import DATABASE_ERRORS, Database
 from .middleware import BodyLimit, RequestLog
@@ -80,6 +80,8 @@ async def invalid_request(request: Request, error: RequestValidationError) -> JS
 app.include_router(shoutouts.router)
 app.include_router(live.router)
 app.include_router(admin.router)
+app.include_router(pages.router)
+app.mount("/static", pages.assets)
 
 
 @app.get("/healthz")
