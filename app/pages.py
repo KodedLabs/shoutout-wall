@@ -32,3 +32,8 @@ async def post_page() -> FileResponse:
 @router.get("/wall")
 async def wall_page() -> FileResponse:
     return FileResponse(FRONTEND / "wall.html", headers=REVALIDATE)
+
+
+@router.get("/admin")
+async def admin_page() -> FileResponse:
+    return FileResponse(FRONTEND / "admin.html", headers=REVALIDATE)
