@@ -77,12 +77,14 @@ class Database:
                 total = await connection.fetchval("SELECT count(*) FROM shoutouts")
         return rows, total
 
-    async def add(self, name: str, message: str, paper: str, sticker: str) -> asyncpg.Record:
-        async with self.pool.acquire(timeout=3) as connection:
-            return await connection.fetchrow(
+    async def add(self, name: str, message: str, paper: str, sticker: str) -> tuple[asyncpg.Record, int]:
+        """Store a shoutout and return it with the new total."""
+        async with self.pool.acquire(timeout=3) as connection, connection.transaction():
+            row = await connection.fetchrow(
                 "INSERT INTO shoutouts (name, message, paper, sticker) VALUES ($1, $2, $3, $4) RETURNING *",
                 name,
                 message,
                 paper,
                 sticker,
             )
+            return row, await connection.fetchval("SELECT count(*) FROM shoutouts")

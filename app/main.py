@@ -1,10 +1,11 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from . import logs, shoutouts
+from . import live, logs, shoutouts
 from .config import Settings
 from .db import DATABASE_ERRORS, Database
 from .middleware import BodyLimit, RequestLog
@@ -28,9 +29,16 @@ async def lifespan(app: FastAPI):
     app.state.db = db
     # Generous on purpose: friends on one mobile network can share an address.
     app.state.post_limiter = RateLimiter(burst=12, refill_seconds=5)
+    app.state.write_lock = asyncio.Lock()
+    app.state.hub = live.Hub()
+    restore_signals = live.close_on_shutdown(app.state.hub)
     logs.log.info("ready")
-    yield
-    await db.close()
+    try:
+        yield
+    finally:
+        app.state.hub.close()
+        restore_signals()
+        await db.close()
 
 
 # The interactive docs load scripts from a CDN, so they are off.
@@ -61,6 +69,7 @@ async def invalid_request(request: Request, error: RequestValidationError) -> JS
 
 
 app.include_router(shoutouts.router)
+app.include_router(live.router)
 
 
 @app.get("/healthz")

@@ -81,4 +81,11 @@ async def post_shoutout(request: Request, new: NewShoutout):
             headers={"Retry-After": str(wait)},
         )
     limiter.spend(key)
-    return Shoutout(**await request.app.state.db.add(**new.model_dump()))
+    # One write at a time, so open walls see events and totals in commit order.
+    async with request.app.state.write_lock:
+        row, total = await request.app.state.db.add(**new.model_dump())
+        shoutout = Shoutout(**row)
+        request.app.state.hub.publish(
+            "created", {"shoutout": shoutout.model_dump(mode="json"), "total": total}
+        )
+    return shoutout
